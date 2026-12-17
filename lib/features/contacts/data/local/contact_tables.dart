@@ -14,6 +14,7 @@ class Contacts extends Table {
   TextColumn get avatar => text().withDefault(const Constant(''))();
   TextColumn get syncStatus => textEnum<SyncStatus>()();
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();
+  BoolColumn get isModified => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {localId};

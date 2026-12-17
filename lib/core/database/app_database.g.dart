@@ -95,6 +95,21 @@ class $ContactsTable extends Contacts
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _isModifiedMeta = const VerificationMeta(
+    'isModified',
+  );
+  @override
+  late final GeneratedColumn<bool> isModified = GeneratedColumn<bool>(
+    'is_modified',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_modified" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     localId,
@@ -105,6 +120,7 @@ class $ContactsTable extends Contacts
     avatar,
     syncStatus,
     isDeleted,
+    isModified,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -164,6 +180,12 @@ class $ContactsTable extends Contacts
         isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
       );
     }
+    if (data.containsKey('is_modified')) {
+      context.handle(
+        _isModifiedMeta,
+        isModified.isAcceptableOrUnknown(data['is_modified']!, _isModifiedMeta),
+      );
+    }
     return context;
   }
 
@@ -207,6 +229,10 @@ class $ContactsTable extends Contacts
         DriftSqlType.bool,
         data['${effectivePrefix}is_deleted'],
       )!,
+      isModified: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_modified'],
+      )!,
     );
   }
 
@@ -228,6 +254,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
   final String avatar;
   final SyncStatus syncStatus;
   final bool isDeleted;
+  final bool isModified;
   const ContactRow({
     required this.localId,
     this.remoteId,
@@ -237,6 +264,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
     required this.avatar,
     required this.syncStatus,
     required this.isDeleted,
+    required this.isModified,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -255,6 +283,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
       );
     }
     map['is_deleted'] = Variable<bool>(isDeleted);
+    map['is_modified'] = Variable<bool>(isModified);
     return map;
   }
 
@@ -270,6 +299,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
       avatar: Value(avatar),
       syncStatus: Value(syncStatus),
       isDeleted: Value(isDeleted),
+      isModified: Value(isModified),
     );
   }
 
@@ -289,6 +319,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
         serializer.fromJson<String>(json['syncStatus']),
       ),
       isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      isModified: serializer.fromJson<bool>(json['isModified']),
     );
   }
   @override
@@ -305,6 +336,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
         $ContactsTable.$convertersyncStatus.toJson(syncStatus),
       ),
       'isDeleted': serializer.toJson<bool>(isDeleted),
+      'isModified': serializer.toJson<bool>(isModified),
     };
   }
 
@@ -317,6 +349,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
     String? avatar,
     SyncStatus? syncStatus,
     bool? isDeleted,
+    bool? isModified,
   }) => ContactRow(
     localId: localId ?? this.localId,
     remoteId: remoteId.present ? remoteId.value : this.remoteId,
@@ -326,6 +359,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
     avatar: avatar ?? this.avatar,
     syncStatus: syncStatus ?? this.syncStatus,
     isDeleted: isDeleted ?? this.isDeleted,
+    isModified: isModified ?? this.isModified,
   );
   ContactRow copyWithCompanion(ContactsCompanion data) {
     return ContactRow(
@@ -339,6 +373,9 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
           ? data.syncStatus.value
           : this.syncStatus,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      isModified: data.isModified.present
+          ? data.isModified.value
+          : this.isModified,
     );
   }
 
@@ -352,7 +389,8 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
           ..write('phone: $phone, ')
           ..write('avatar: $avatar, ')
           ..write('syncStatus: $syncStatus, ')
-          ..write('isDeleted: $isDeleted')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('isModified: $isModified')
           ..write(')'))
         .toString();
   }
@@ -367,6 +405,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
     avatar,
     syncStatus,
     isDeleted,
+    isModified,
   );
   @override
   bool operator ==(Object other) =>
@@ -379,7 +418,8 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
           other.phone == this.phone &&
           other.avatar == this.avatar &&
           other.syncStatus == this.syncStatus &&
-          other.isDeleted == this.isDeleted);
+          other.isDeleted == this.isDeleted &&
+          other.isModified == this.isModified);
 }
 
 class ContactsCompanion extends UpdateCompanion<ContactRow> {
@@ -391,6 +431,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
   final Value<String> avatar;
   final Value<SyncStatus> syncStatus;
   final Value<bool> isDeleted;
+  final Value<bool> isModified;
   final Value<int> rowid;
   const ContactsCompanion({
     this.localId = const Value.absent(),
@@ -401,6 +442,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     this.avatar = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.isDeleted = const Value.absent(),
+    this.isModified = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ContactsCompanion.insert({
@@ -412,6 +454,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     this.avatar = const Value.absent(),
     required SyncStatus syncStatus,
     this.isDeleted = const Value.absent(),
+    this.isModified = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : localId = Value(localId),
        name = Value(name),
@@ -425,6 +468,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     Expression<String>? avatar,
     Expression<String>? syncStatus,
     Expression<bool>? isDeleted,
+    Expression<bool>? isModified,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -436,6 +480,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
       if (avatar != null) 'avatar': avatar,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (isDeleted != null) 'is_deleted': isDeleted,
+      if (isModified != null) 'is_modified': isModified,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -449,6 +494,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     Value<String>? avatar,
     Value<SyncStatus>? syncStatus,
     Value<bool>? isDeleted,
+    Value<bool>? isModified,
     Value<int>? rowid,
   }) {
     return ContactsCompanion(
@@ -460,6 +506,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
       avatar: avatar ?? this.avatar,
       syncStatus: syncStatus ?? this.syncStatus,
       isDeleted: isDeleted ?? this.isDeleted,
+      isModified: isModified ?? this.isModified,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -493,6 +540,9 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     if (isDeleted.present) {
       map['is_deleted'] = Variable<bool>(isDeleted.value);
     }
+    if (isModified.present) {
+      map['is_modified'] = Variable<bool>(isModified.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -510,6 +560,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
           ..write('avatar: $avatar, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('isDeleted: $isDeleted, ')
+          ..write('isModified: $isModified, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -948,6 +999,7 @@ typedef $$ContactsTableCreateCompanionBuilder =
       Value<String> avatar,
       required SyncStatus syncStatus,
       Value<bool> isDeleted,
+      Value<bool> isModified,
       Value<int> rowid,
     });
 typedef $$ContactsTableUpdateCompanionBuilder =
@@ -960,6 +1012,7 @@ typedef $$ContactsTableUpdateCompanionBuilder =
       Value<String> avatar,
       Value<SyncStatus> syncStatus,
       Value<bool> isDeleted,
+      Value<bool> isModified,
       Value<int> rowid,
     });
 
@@ -1012,6 +1065,11 @@ class $$ContactsTableFilterComposer
     column: $table.isDeleted,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get isModified => $composableBuilder(
+    column: $table.isModified,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ContactsTableOrderingComposer
@@ -1062,6 +1120,11 @@ class $$ContactsTableOrderingComposer
     column: $table.isDeleted,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isModified => $composableBuilder(
+    column: $table.isModified,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ContactsTableAnnotationComposer
@@ -1099,6 +1162,11 @@ class $$ContactsTableAnnotationComposer
 
   GeneratedColumn<bool> get isDeleted =>
       $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<bool> get isModified => $composableBuilder(
+    column: $table.isModified,
+    builder: (column) => column,
+  );
 }
 
 class $$ContactsTableTableManager
@@ -1140,6 +1208,7 @@ class $$ContactsTableTableManager
                 Value<String> avatar = const Value.absent(),
                 Value<SyncStatus> syncStatus = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
+                Value<bool> isModified = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ContactsCompanion(
                 localId: localId,
@@ -1150,6 +1219,7 @@ class $$ContactsTableTableManager
                 avatar: avatar,
                 syncStatus: syncStatus,
                 isDeleted: isDeleted,
+                isModified: isModified,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1162,6 +1232,7 @@ class $$ContactsTableTableManager
                 Value<String> avatar = const Value.absent(),
                 required SyncStatus syncStatus,
                 Value<bool> isDeleted = const Value.absent(),
+                Value<bool> isModified = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ContactsCompanion.insert(
                 localId: localId,
@@ -1172,6 +1243,7 @@ class $$ContactsTableTableManager
                 avatar: avatar,
                 syncStatus: syncStatus,
                 isDeleted: isDeleted,
+                isModified: isModified,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
