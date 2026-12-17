@@ -8,9 +8,8 @@ part 'app_database.g.dart';
 
 @DriftDatabase(tables: [Contacts, SyncQueue])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-      : super(executor ?? drif  tDatabase(name: 'contacts'));
-
+    AppDatabase([QueryExecutor? executor])
+      : super(executor ?? driftDatabase(name: 'contacts'));
   @override
   int get schemaVersion => 1;
-}
+} 
