@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/contacts/domain/usecases/contact_usecases.dart';
 import '../../features/contacts/data/remote/contact_api.dart';
 import '../../features/contacts/data/repositories/contact_repository_impl.dart';
 import '../../features/contacts/data/sync/sync_engine.dart';
@@ -36,3 +37,8 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
   ref.onDispose(engine.dispose);
   return engine;
 });
+final saveContactProvider =
+    Provider((ref) => SaveContact(ref.watch(repositoryProvider)));
+
+final deleteContactProvider =
+    Provider((ref) => DeleteContact(ref.watch(repositoryProvider)));

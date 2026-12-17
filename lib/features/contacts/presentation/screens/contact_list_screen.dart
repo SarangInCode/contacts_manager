@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/providers.dart';
 import '../../../../core/error/failures.dart';
@@ -46,6 +47,10 @@ class _ContactListScreenState extends ConsumerState<ContactListScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Contacts')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push('/contact/new'),
+        child: const Icon(Icons.add),
+      ),
       body: Column(
         children: [
           Padding(
@@ -140,6 +145,7 @@ class _ContactTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasAvatar = contact.avatar.isNotEmpty;
     return ListTile(
+      onTap: () => context.push('/contact/${contact.localId}'),
       leading: CircleAvatar(
         foregroundImage: hasAvatar ? NetworkImage(contact.avatar) : null,
         onForegroundImageError: hasAvatar ? (_, __) {} : null,

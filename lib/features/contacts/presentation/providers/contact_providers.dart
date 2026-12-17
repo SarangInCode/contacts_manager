@@ -53,3 +53,6 @@ class PagingNotifier extends Notifier<PagingState> {
 
 final pagingProvider =
     NotifierProvider<PagingNotifier, PagingState>(PagingNotifier.new);
+
+final contactProvider = StreamProvider.autoDispose.family<Contact?, String>(
+    (ref, id) => ref.watch(repositoryProvider).watchContact(id));
