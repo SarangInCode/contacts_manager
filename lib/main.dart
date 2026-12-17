@@ -12,6 +12,10 @@ class ContactsApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(syncEngineProvider); // starts syncing
-    return MaterialApp.router(title: 'Contacts', routerConfig: appRouter);
+    return MaterialApp.router(
+      title: 'Contacts',
+      debugShowCheckedModeBanner: false,
+      routerConfig: appRouter,
+    );
   }
 }
